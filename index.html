@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaction Dashboard</title>
+  <style>
+    :root {
+      --bg-color: #0d0d0d;
+      --card-bg: #161616;
+      --input-bg: #222222;
+      --text-main: #ffffff;
+      --text-muted: #777777;
+      --red-accent: #ff4545;
+      --green-accent: #26d07c;
+      --border-color: #262626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 30px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Centers the boxes and brings them physically closer together */
+    .top-summary {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 40px;
+      gap: 30px; /* Adjust this number to bring them even closer or further apart */
+    }
+
+    .box {
+      background-color: var(--card-bg);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px 40px;
+      min-width: 260px;
+      text-align: center;
+    }
+
+    .box-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .box-amount {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .expense-box { color: var(--red-accent); }
+    .profit-box { color: var(--green-accent); }
+
+    /* Filter Pills Row */
+    .filter-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      outline: none;
+      width: 180px;
+    }
+
+    .filter-pill::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Add Entry Bar */
+    .add-row-form {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .add-row-form input {
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .add-row-form input[type="text"] { flex: 2; }
+    .add-row-form input[type="number"] { flex: 1; }
+
+    .add-btn {
+      background-color: var(--text-main);
+      color: var(--bg-color);
+      border: none;
+      padding: 10px 24px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .add-btn:hover {
+      background-color: #dddddd;
+    }
+
+    /* Main Data Table Layout */
+    .table-container {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.95rem;
+    }
+
+    th {
+      background-color: #1c1c1c;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .col-desc { 
+      width: auto; 
+    }
+    
+    .col-expense { 
+      width: 140px; 
+      color: var(--red-accent); 
+      font-weight: 500;
+      text-align: right;
+    }
+    
+    .col-profit { 
+      width: 140px; 
+      color: var(--green-accent); 
+      font-weight: 500;
+      text-align: right;
+    }
+    
+    .col-action { 
+      width: 60px; 
+      text-align: right; 
+    }
+
+    .date-stamp {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .delete-action-btn {
+      background: none;
+      border: none;
+      color: #444444;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0 5px;
+    }
+
+    .delete-action-btn:hover {
+      color: var(--red-accent);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Top Summary Layout with text restored and tight spacing -->
+  <div class="top-summary">
+    <div class="box">
+      <div class="box-title">Total Transactions</div>
+      <div id="total-expense" class="box-amount expense-box">₹0.00</div>
+    </div>
+    <div class="box">
+      <div class="box-title">My Pocket Money</div>
+      <div id="total-profit" class="box-amount profit-box">₹0.00</div>
+    </div>
+  </div>
+
+  <!-- Pill Filter Container Row -->
+  <div class="filter-row">
+    <input type="text" id="search-name" class="filter-pill" placeholder="Search Description...">
+    <input type="text" id="search-price" class="filter-pill" placeholder="Filter by Price...">
+    <input type="text" id="search-date" class="filter-pill" placeholder="Filter by Date/Year...">
+  </div>
+
+  <!-- Inline Fast Add Row -->
+  <form id="tx-form" class="add-row-form">
+    <input type="text" id="tx-desc" placeholder="Transaction Description..." required>
+    <input type="number" id="tx-expense" step="0.01" placeholder="Expense Amount" required>
+    <input type="number" id="tx-profit" step="0.01" placeholder="Profit Amount" required>
+    <button type="submit" class="add-btn">Add Log</button>
+  </form>
+
+  <!-- Clean Visual Data Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-desc">Description</th>
+          <th class="col-expense">Expense</th>
+          <th class="col-profit">Profit</th>
+          <th class="col-action"></th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        <!-- Javascript maps entries here -->
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+  const nameFilter = document.getElementById('search-name');
+  const priceFilter = document.getElementById('search-price');
+  const dateFilter = document.getElementById('search-date');
+  const tableBody = document.getElementById('table-body');
+
+  function update() {
+    const nameVal = nameFilter.value.toLowerCase();
+    const priceVal = priceFilter.value.toLowerCase();
+    const dateVal = dateFilter.value.toLowerCase();
+    
+    tableBody.innerHTML = '';
+    let totalExp = 0, totalProf = 0;
+
+    transactions.filter(t => {
+      const matchName = t.desc.toLowerCase().includes(nameVal);
+      const matchPrice = t.expense.toString().includes(priceVal) || t.profit.toString().includes(priceVal);
+      const matchDate = t.date.toLowerCase().includes(dateVal);
+      return matchName && matchPrice && matchDate;
+    }).forEach(t => {
+      totalExp += t.expense;
+      totalProf += t.profit;
+      
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td class="col-desc">
+          <div>${t.desc}</div>
+          <span class="date-stamp">${t.date}</span>
+        </td>
+        <td class="col-expense">-₹${t.expense.toFixed(2)}</td>
+        <td class="col-profit">+₹${t.profit.toFixed(2)}</td>
+        <td class="col-action">
+          <button class="delete-action-btn" onclick="deleteTx(${t.id})">×</button>
+        </td>
+      `;
+      tableBody.appendChild(row);
+    });
+
+    document.getElementById('total-expense').textContent = `₹${totalExp.toFixed(2)}`;
+    document.getElementById('total-profit').textContent = `₹${totalProf.toFixed(2)}`;
+    localStorage.setItem('transactions', JSON.stringify(transactions));
+  }
+
+  function deleteTx(id) {
+    transactions = transactions.filter(t => t.id !== id);
+    update();
+  }
+
+  document.getElementById('tx-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    
+    const now = new Date();
+    const formattedDate = now.toLocaleDateString('en-IN', { 
+      day: 'numeric', 
+      month: 'short', 
+      year: 'numeric' 
+    });
+
+    transactions.unshift({
+      id: Date.now(),
+      desc: document.getElementById('tx-desc').value.trim(),
+      expense: parseFloat(document.getElementById('tx-expense').value),
+      profit: parseFloat(document.getElementById('tx-profit').value),
+      date: formattedDate
+    });
+
+    document.getElementById('tx-form').reset();
+    update();
+  });
+
+  nameFilter.addEventListener('input', update);
+  priceFilter.addEventListener('input', update);
+  dateFilter.addEventListener('input', update);
+
+  update();
+</script>
+</body>
+</html>
