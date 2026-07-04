@@ -29,18 +29,74 @@
       padding: 30px;
     }
 
+    /* Minimalist Login Overlay Screen */
+    .login-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .login-box {
+      background-color: var(--card-bg);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .login-box h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 25px;
+      letter-spacing: -0.5px;
+    }
+
+    .login-box input {
+      width: 100%;
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      margin-bottom: 16px;
+    }
+
+    .login-box input:focus {
+      border-color: #555555;
+    }
+
+    .login-box .error-msg {
+      color: var(--red-accent);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* Main Container (Hidden until logged in) */
     .container {
       width: 100%;
       max-width: 1400px;
       margin: 0 auto;
+      display: none; /* Controlled by JS */
     }
 
-    /* Centers the boxes and brings them physically closer together */
+    /* Top Summary Layout */
     .top-summary {
       display: flex;
       justify-content: center;
       margin-bottom: 40px;
-      gap: 30px; /* Adjust this number to bring them even closer or further apart */
+      gap: 30px;
     }
 
     .box {
@@ -165,28 +221,10 @@
       border-bottom: none;
     }
 
-    .col-desc { 
-      width: auto; 
-    }
-    
-    .col-expense { 
-      width: 140px; 
-      color: var(--red-accent); 
-      font-weight: 500;
-      text-align: right;
-    }
-    
-    .col-profit { 
-      width: 140px; 
-      color: var(--green-accent); 
-      font-weight: 500;
-      text-align: right;
-    }
-    
-    .col-action { 
-      width: 60px; 
-      text-align: right; 
-    }
+    .col-desc { width: auto; }
+    .col-expense { width: 140px; color: var(--red-accent); font-weight: 500; text-align: right; }
+    .col-profit { width: 140px; color: var(--green-accent); font-weight: 500; text-align: right; }
+    .col-action { width: 60px; text-align: right; }
 
     .date-stamp {
       display: block;
@@ -211,9 +249,23 @@
 </head>
 <body>
 
-<div class="container">
+<!-- Minimalist Login Overlay Screen -->
+<div id="login-screen" class="login-overlay">
+  <div class="login-box">
+    <h2>Access Dashboard</h2>
+    <form id="login-form">
+      <input type="email" id="login-user" placeholder="Email Address" required>
+      <input type="password" id="login-pass" placeholder="Password" required>
+      <div id="error-message" class="error-msg">Incorrect email or password.</div>
+      <button type="submit" class="add-btn" style="margin-top: 5px;">Login</button>
+    </form>
+  </div>
+</div>
 
-  <!-- Top Summary Layout with text restored and tight spacing -->
+<!-- Main Application Grid -->
+<div id="app-container" class="container">
+
+  <!-- Top Summary Layout -->
   <div class="top-summary">
     <div class="box">
       <div class="box-title">Total Transactions</div>
@@ -260,6 +312,37 @@
 </div>
 
 <script>
+  // Auth configuration
+  const AUTH_USER = "kini.jayanth@gmail.com";
+  const AUTH_PASS = "transactions";
+
+  const loginScreen = document.getElementById('login-screen');
+  const appContainer = document.getElementById('app-container');
+  const errorMsg = document.getElementById('error-message');
+
+  // Check if session is already authorized
+  if (sessionStorage.getItem('isLoggedIn') === 'true') {
+    loginScreen.style.display = 'none';
+    appContainer.style.display = 'block';
+  }
+
+  // Login handler
+  document.getElementById('login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const userInput = document.getElementById('login-user').value.trim();
+    const passInput = document.getElementById('login-pass').value;
+
+    if (userInput === AUTH_USER && passInput === AUTH_PASS) {
+      sessionStorage.setItem('isLoggedIn', 'true');
+      loginScreen.style.display = 'none';
+      appContainer.style.display = 'block';
+      errorMsg.style.display = 'none';
+    } else {
+      errorMsg.style.display = 'block';
+    }
+  });
+
+  // Main App Logic
   let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
 
   const nameFilter = document.getElementById('search-name');
